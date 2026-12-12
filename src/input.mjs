@@ -1,6 +1,6 @@
 export function validateSchema(schema) {
   for (const [name, p] of Object.entries(schema)) {
-    if (!p || p.type !== 'number' || typeof p.critical !== 'boolean' ||
+    if (!p || !['number', 'float', 'int'].includes(p.type) || typeof p.critical !== 'boolean' ||
         !Number.isSafeInteger(p.size_bytes) || p.size_bytes < 1 ||
         ![p.weight,p.nominal,p.op_min,p.op_max,p.phys_min,p.phys_max].every(Number.isFinite) ||
         p.weight < 0 || !(p.phys_min <= p.op_min && p.op_min < p.nominal &&
@@ -19,7 +19,7 @@ export function classify(records, satellites, schema) {
     let reason;
     if (!satellites.includes(satellite_id)) reason = 'UNKNOWN_SATELLITE';
     else if (!p) reason = 'UNKNOWN_PARAMETER';
-    else if (!Number.isFinite(value) || !Number.isSafeInteger(timestamp)) reason = 'INVALID_TYPE';
+    else if (!Number.isFinite(value) || (p.type === 'int' && !Number.isInteger(value)) || !Number.isSafeInteger(timestamp)) reason = 'INVALID_TYPE';
     else if (value < p.phys_min || value > p.phys_max) reason = 'OUT_OF_RANGE';
     if (reason) {
       rejected.push({index, reason});

@@ -29,7 +29,7 @@ const labels = pathB ? ['A', 'B'] : ['Solution'];
 const row = cells => '| ' + cells.join(' | ') + ' |';
 const passed = scores.map(s => s.filter(Boolean).length);
 const rates = passed.map(n => (100 * n / cases.length).toFixed(1));
-const lines = [selectorOnly ? '## Selector only (typed evaluation adapter)' : '## Frozen pipeline', '', row(['Case', ...labels]), row(['---', ...labels.map(() => '---')]),
+const lines = [selectorOnly ? '## Selector only (typed evaluation adapter)' : '## Full pipeline', '', row(['Case', ...labels]), row(['---', ...labels.map(() => '---')]),
   ...cases.map(({id}, i) => row([id, ...scores.map(s => s[i] ? 'PASS' : 'FAIL')])),
   row(['Passed', ...passed]), row(['Failed', ...passed.map(n => cases.length - n)]),
   row(['TPR (%)', ...rates]), '', '### Test pass rate', '', '```text',

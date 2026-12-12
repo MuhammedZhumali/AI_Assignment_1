@@ -21,3 +21,11 @@ test('rejection does not interrupt selection or accounting',()=>{
   assert.deepEqual([report.bytesUsed,report.selectedCount,report.droppedCount,report.rejectedCount],[8,1,1,2]);
   assert.deepEqual(report.nonSelected.map(r=>r.reason),['UNKNOWN_SATELLITE','UNKNOWN_PARAMETER','BUDGET']);
 });
+
+test('mixed float/int schemas accept finite numbers and reject fractional int records', () => {
+  const typed = {voltage: {...schema.voltage, type: 'float'}, current: {...schema.current, type: 'int'}};
+  const rows = [record(30.5), {...record(5.5),parameter:'current'}, {...record(5),parameter:'current'}];
+  const result = classify(rows,['SAT-1'],typed);
+  assert.deepEqual(result.candidates.map(r => r.index),[0,2]);
+  assert.deepEqual(result.rejected,[{index:1,reason:'INVALID_TYPE'}]);
+});
