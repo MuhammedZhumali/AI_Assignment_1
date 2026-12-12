@@ -16,8 +16,10 @@ node src/cli.mjs examples/contact.json
 Заполните авторские критерии, проверьте соответствие интерфейса, промпта и обоих наборов тестов. Зафиксируйте базовую версию. При изменениях обновите копии prompt.txt у A и Б и открытые файлы у Б. Оценочные тесты автор хранит отдельно. Формат строки JSON — [id, times, off, k, ожидаемый массив или строка "RangeError"]. Файл сохраняется как массив строк-тестов. Предварительный draft.json создан координатором и служит для репетиции.
 
 ~~~powershell
-git status
-git rev-parse HEAD
+git add docs/requirements.md docs/test-cases.md tests/dev/cases.json experiments/prompt.txt dev-log.md
+git diff --cached --stat
+git commit -m "Freeze study specification"
+git status --short
 $base = git rev-parse HEAD
 git branch exp-a $base
 git branch exp-b $base
@@ -47,14 +49,14 @@ node tools/compare.mjs ../eval-tests/final.json ../run-a/src/select.mjs ../run-b
 
 Создайте final.json с собственными оценочными случаями до начала сессий. Для репетиции можно указать draft.json и другое имя отчёта. Код завершения 1 при наличии FAIL ожидаем. Таблица и диаграмма сохраняются даже в этом случае. Существующий отчёт защищён от перезаписи. Проверьте сообщения об ошибках запуска, прежде чем классифицировать сбой как дефект решения. Для проверки открытых тестов используйте ту же команду с tests/dev/cases.json.
 
-В experiments/results.md внесите хеши, перечни вложений, время по фазам и число различных причин отказов. Исправьте обе версии вручную в run-a и run-b, повторите проверку под новым именем отчёта. Закоммитьте исправления в каждой копии и повторите две команды git fetch. Укажите выбранную версию и обоснование.
+В experiments/results.md внесите хеши, перечни вложений, время по фазам и число различных причин отказов. Исправьте обе версии вручную в run-a и run-b, повторите проверку под новым именем отчёта. Перед исправлениями запишите исходные хеши командами git rev-parse exp-a и git rev-parse exp-b. В каждой копии с исправлениями выполните git add src и git commit -m "Correct defects after first evaluation". Затем повторите две команды git fetch. Укажите выбранную версию и обоснование.
 
 ## Интеграция и публикация
 
 В примере выбран вариант Б. Если победил A, укажите exp-a. Отчёты и журналы должны быть сохранены перед слиянием.
 
 ~~~powershell
-git add experiments dev-log.md
+git add experiments docs dev-log.md
 git commit -m "Record comparison results"
 git merge --no-ff exp-b -m "Integrate selected implementation"
 node --test tests/prototype.test.mjs
@@ -66,7 +68,7 @@ git remote -v
 После проверки последней команды оценивания добавьте URL своего пустого удалённого репозитория, если origin ещё не настроен. Проверьте состав коммитов и отправьте три ветки.
 
 ~~~powershell
-git remote add origin <URL-вашего-репозитория>
+git remote add origin "URL_ВАШЕГО_РЕПОЗИТОРИЯ"
 git log --all --oneline --decorate
 git push -u origin main exp-a exp-b
 ~~~
