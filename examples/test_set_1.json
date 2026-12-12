@@ -1,0 +1,25 @@
+{
+  "budget": 14,
+  "satellites": "satellites.json",
+  "schema": "schema.json",
+  "records": [
+    {
+      "satellite_id": "SAT-1",
+      "timestamp": 3,
+      "parameter": "thermal",
+      "value": 36
+    },
+    {
+      "satellite_id": "SAT-1",
+      "timestamp": 2,
+      "parameter": "voltage",
+      "value": 36
+    },
+    {
+      "satellite_id": "SAT-1",
+      "timestamp": 1,
+      "parameter": "current",
+      "value": 34
+    }
+  ]
+}

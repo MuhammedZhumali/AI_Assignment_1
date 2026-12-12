@@ -1,4 +1,10 @@
-export function latestTimes(times, k) {
-  const ordered = [...times].sort((a, b) => a - b);
-  return ordered.slice(Math.max(0, ordered.length - k));
+export function latest(candidates, budget) {
+  const indices = [];
+  for (const r of [...candidates].sort((a,b) => b.timestamp-a.timestamp || a.index-b.index)) {
+    if (r.bytes <= budget) {
+      indices.push(r.index);
+      budget -= r.bytes;
+    }
+  }
+  return {indices, flags:[]};
 }

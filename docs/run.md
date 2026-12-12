@@ -9,23 +9,18 @@ node --test tests/prototype.test.mjs
 node src/cli.mjs examples/contact.json
 ~~~
 
-Пример выдаёт [11,16]. Команда off становится доступна после добавления экспериментальной реализации.
+Базовый отбор расходует 14 байт на thermal со score 6. Режим priority становится доступна после добавления экспериментальной реализации.
 
 ## Подготовка эксперимента
 
-Заполните авторские критерии, проверьте соответствие интерфейса, промпта и обоих наборов тестов. Зафиксируйте базовую версию. При изменениях обновите копии prompt.txt у A и Б и открытые файлы у Б. Оценочные тесты автор хранит отдельно. Формат строки JSON — [id, times, off, k, ожидаемый массив или строка "RangeError"]. Файл сохраняется как массив строк-тестов. Предварительный draft.json создан координатором и служит для репетиции.
+Авторские критерии записаны в docs/requirements.md. Проверьте соответствие интерфейса, промпта и обоих наборов тестов. Зафиксируйте базовую версию. При изменениях обновите копии prompt.txt у A и Б и открытые файлы у Б. Оценочные тесты автор хранит отдельно. Файл содержит массив объектов с полями id, records, budget и expected по образцу tests/dev/cases.json. Предварительный draft.json создан координатором и служит для репетиции.
 
 ~~~powershell
-git add docs/requirements.md docs/test-cases.md tests/dev/cases.json experiments/prompt.txt dev-log.md
-git diff --cached --stat
-git commit -m "Freeze study specification"
 git status --short
-$base = git rev-parse HEAD
-git branch exp-a $base
-git branch exp-b $base
+git rev-parse HEAD exp-a exp-b
 ~~~
 
-Запишите хеш, фактическую модель и настройки. Откройте два новых чата Codex с одинаковыми настройками. Корневая папка первого — ИИ_A, второго — ИИ_Б. В каждом отправьте содержимое prompt.txt. Для Б явно приложите src/*.mjs и tests/dev/cases.json из папки Б. Отключите перенос истории между чатами. Засекайте время реализации, проверки и исправления отдельно. Сохраните первый ответ дословно в response.md и его код в select.mjs в соответствующей папке сеанса. Вторая попытка генерации меняет протокол.
+Запишите хеш, фактическую модель и настройки. Откройте два новых чата Codex с одинаковыми настройками. Корневая папка первого — ИИ_A, второго — ИИ_Б. В каждом отправьте содержимое prompt.txt. Для Б явно приложите src/*.mjs, examples/schema.json, examples/satellites.json и tests/dev/cases.json из папки Б. Отключите перенос истории между чатами. Засекайте время реализации, проверки и исправления отдельно. Сохраните первый ответ дословно в response.md и его код в select.mjs в соответствующей папке сеанса. Вторая попытка генерации меняет протокол.
 
 ## Сохранение и сравнение
 
@@ -60,7 +55,7 @@ git add experiments docs dev-log.md
 git commit -m "Record comparison results"
 git merge --no-ff exp-b -m "Integrate selected implementation"
 node --test tests/prototype.test.mjs
-node src/cli.mjs examples/contact.json off
+node src/cli.mjs examples/contact.json priority
 node tools/compare.mjs ../eval-tests/final.json src/select.mjs
 git remote -v
 ~~~

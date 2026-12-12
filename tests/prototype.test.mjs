@@ -1,15 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordBudget } from '../src/budget.mjs';
-import { latestTimes } from '../src/latest.mjs';
-import { readContact, validateTimes } from '../src/input.mjs';
+import schema from '../examples/schema.json' with {type:'json'};
+import {classify,validateSchema} from '../src/input.mjs';
+import {processContact} from '../src/pipeline.mjs';
+import {latest} from '../src/latest.mjs';
 
-test('contact to baseline summary', async () => {
-  const contact = await readContact(new URL('../examples/contact.json', import.meta.url));
-  assert.deepEqual(latestTimes(contact.times, recordBudget(contact.bytes, contact.recordBytes)), [11, 16]);
+for (const side of ['op_min','op_max']) test('reject nominal equal to '+side, () => {
+  const p={...schema.voltage, nominal:schema.voltage[side]};
+  assert.throws(()=>validateSchema({voltage:p}),/INVALID_SCHEMA/);
 });
-test('zero and invalid inputs', () => {
-  assert.deepEqual(latestTimes([3], 0), []);
-  assert.throws(() => recordBudget(1, 0), RangeError);
-  assert.throws(() => validateTimes([1, 1]), RangeError);
+const record=value=>({satellite_id:'SAT-1',timestamp:1,parameter:'voltage',value});
+test('inclusive limits, both score directions and NaN',()=>{
+  const {candidates,rejected}=classify([0,20,24,32,34,40,-500,NaN,true,'28'].map(record),['SAT-1'],schema);
+  assert.deepEqual(candidates.map(r=>r.score),[14,4,0,0,3,6]);
+  assert.deepEqual(rejected.map(r=>r.reason),['OUT_OF_RANGE','INVALID_TYPE','INVALID_TYPE','INVALID_TYPE']);
+});
+test('rejection does not interrupt selection or accounting',()=>{
+  const records=[record(40),{...record(20),satellite_id:'X'},{...record(20),parameter:'X'},record(30)];
+  const report=processContact({records,budget:8,schema,satellites:['SAT-1']},latest);
+  assert.deepEqual([report.bytesUsed,report.selectedCount,report.droppedCount,report.rejectedCount],[8,1,1,2]);
+  assert.deepEqual(report.nonSelected.map(r=>r.reason),['UNKNOWN_SATELLITE','UNKNOWN_PARAMETER','BUDGET']);
 });
