@@ -20,7 +20,7 @@ git status --short
 git rev-parse HEAD exp-a exp-b
 ~~~
 
-Запишите хеш, фактическую модель и настройки. Откройте два новых чата Codex с одинаковыми настройками. Корневая папка первого — ИИ_A, второго — ИИ_Б. В каждом отправьте содержимое prompt.txt. Для Б явно приложите src/*.mjs, examples/schema.json, examples/satellites.json и tests/dev/cases.json из папки Б. Отключите перенос истории между чатами. Засекайте время реализации, проверки и исправления отдельно. Сохраните первый ответ дословно в response.md и его код в select.mjs в соответствующей папке сеанса. Вторая попытка генерации меняет протокол.
+Запишите хеш, фактическую модель и настройки. Откройте два новых чата Codex с одинаковыми настройками. Корневая папка первого — ИИ_A, второго — ИИ_Б. В каждом отправьте содержимое prompt.txt. Для Б явно приложите src/*.mjs, examples/schema.json, examples/satellites.json и tests/dev/cases.json из папки Б. Отключите перенос истории между чатами. Засекайте время реализации, проверки и исправления отдельно. Промпт поручает агенту сохранить response.md, select.mjs и timing.md. Сверьте файл ответа с первым сообщением чата и перенесите измеренное время реализации из timing.md в журнал. Вторая попытка генерации меняет протокол.
 
 ## Сохранение и сравнение
 
@@ -31,8 +31,8 @@ git clone --local --branch exp-a . ../run-a
 git clone --local --branch exp-b . ../run-b
 Copy-Item ../ИИ_A/select.mjs ../run-a/src/select.mjs
 Copy-Item ../ИИ_Б/select.mjs ../run-b/src/select.mjs
-Copy-Item ../ИИ_A/prompt.txt,../ИИ_A/response.md ../run-a/experiments/A/
-Copy-Item ../ИИ_Б/prompt.txt,../ИИ_Б/response.md ../run-b/experiments/B/
+Copy-Item ../ИИ_A/prompt.txt,../ИИ_A/response.md,../ИИ_A/timing.md ../run-a/experiments/A/
+Copy-Item ../ИИ_Б/prompt.txt,../ИИ_Б/response.md,../ИИ_Б/timing.md ../run-b/experiments/B/
 git -C ../run-a add src/select.mjs experiments/A
 git -C ../run-a commit -m "Record first response A"
 git -C ../run-b add src/select.mjs experiments/B

@@ -32,12 +32,12 @@
 
 Список сверен с Git до начала сессий. После отправки отдельно подтвердить фактические вложения и модель каждой сессии.
 
-| Сессия | Файл | Git blob базовой версии |
+| Сессия | Файл | Git blob отправляемого файла |
 |---|---|---|
-| ИИ_A | prompt.txt | 584769589163707a4a273765fd496ddb63f65b8d |
+| ИИ_A | prompt.txt | 7c9fe1f8dcf306c0efad87e69d673c908116550a |
 | ИИ_Б | examples/satellites.json | 5aeafaecc9a0477ab2f89b2385f4c8cab2d75383 |
 | ИИ_Б | examples/schema.json | a795ea240e9cb728ff18daecd95a392e089b44ba |
-| ИИ_Б | prompt.txt | 584769589163707a4a273765fd496ddb63f65b8d |
+| ИИ_Б | prompt.txt | 7c9fe1f8dcf306c0efad87e69d673c908116550a |
 | ИИ_Б | src/budget.mjs | 046d178f576443bcbb391e9dcf44a4342af8a970 |
 | ИИ_Б | src/cli.mjs | f4ad7a508ffeddc9fab67c0b6797d2163044d768 |
 | ИИ_Б | src/input.mjs | eb12dad900efc6c51c2fd4dfe19f9378f70ab30f |
