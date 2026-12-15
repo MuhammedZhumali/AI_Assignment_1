@@ -1,77 +1,69 @@
-function chronological(a, b) {
-  return a.timestamp - b.timestamp ||
-    (a.parameter < b.parameter ? -1 : a.parameter > b.parameter ? 1 : 0) ||
-    a.index - b.index;
-}
-
-function preferable(a, b) {
-  return a.score > b.score || (a.score === b.score && a.mask > b.mask);
-}
-
+/**
+ * Exact 0/1 selection. Priority (lexicographic): critical anomaly score,
+ * critical anomaly count, total score, then fewer bytes.
+ * Input records follow src/input.mjs; inputs are never modified.
+ */
 export function selectRecords(candidates, budget) {
-  const critical = [];
-  const ordinary = [];
-  for (const record of candidates) {
-    if (record.critical && record.classification === 'ANOMALY') {
-      critical.push(record);
-    } else {
-      ordinary.push(record);
+  if (!Array.isArray(candidates)) throw new TypeError('candidates must be an array');
+  if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('Invalid budget');
+  const seen = new Set();
+  let scoreBound = 0;
+  for (const r of candidates) {
+    if (!r || !Number.isSafeInteger(r.index) || r.index < 0 || seen.has(r.index) ||
+        !Number.isSafeInteger(r.bytes) || r.bytes <= 0 ||
+        !Number.isFinite(r.score) || r.score < 0 || typeof r.critical !== 'boolean' ||
+        !['ANOMALY', 'NOMINAL'].includes(r.classification)) {
+      throw new TypeError('Invalid candidate or duplicate index');
     }
+    seen.add(r.index);
+    scoreBound += r.score;
+    if (!Number.isFinite(scoreBound)) throw new RangeError('Total score is not finite');
   }
 
-  critical.sort((a, b) => b.score - a.score || chronological(a, b));
-  const selected = new Set();
-  let remaining = budget;
-  let criticalAllowance = budget;
-  let exceeded = false;
-  for (const record of critical) {
-    // Track combined demand separately from the greedy selection, without
-    // accumulating a potentially unsafe integer sum.
-    if (!exceeded) {
-      if (record.bytes > criticalAllowance) exceeded = true;
-      else criticalAllowance -= record.bytes;
-    }
-    if (record.bytes <= remaining) {
-      selected.add(record.index);
-      remaining -= record.bytes;
-    }
+  const isCritical = r => r.critical && r.classification === 'ANOMALY';
+  // Subtraction avoids overflowing the sum of critical record sizes.
+  let criticalRoom = budget;
+  let criticalOverflow = false;
+  for (const r of candidates) {
+    if (!isCritical(r)) continue;
+    if (r.bytes > criticalRoom) { criticalOverflow = true; break; }
+    criticalRoom -= r.bytes;
   }
 
-  ordinary.sort(chronological);
-  // Each state is the best subset using exactly its key's byte count.
-  // Earlier candidates occupy higher bits, so larger masks win score ties.
-  let states = new Map([[0, {score: 0, mask: 0n}]]);
-  for (let i = 0; i < ordinary.length; i++) {
-    const record = ordinary[i];
-    if (record.bytes > remaining) continue;
-    const bit = 1n << BigInt(ordinary.length - 1 - i);
-    const next = new Map(states);
-    for (const [used, state] of states) {
-      if (record.bytes > remaining - used) continue;
-      const bytes = used + record.bytes;
-      const proposal = {
-        score: state.score + record.score,
-        mask: state.mask | bit
-      };
-      const incumbent = next.get(bytes);
-      if (incumbent === undefined || preferable(proposal, incumbent)) {
-        next.set(bytes, proposal);
-      }
-    }
-    states = next;
-  }
-
-  let best = {score: 0, mask: 0n};
-  for (const state of states.values()) {
-    if (preferable(state, best)) best = state;
-  }
-  for (let i = 0; i < ordinary.length; i++) {
-    const bit = 1n << BigInt(ordinary.length - 1 - i);
-    if ((best.mask & bit) !== 0n) selected.add(ordinary[i].index);
-  }
-
-  return {
-    indices: [...selected].sort((a, b) => a - b),
-    flags: exceeded ? ['BUDGET_EXCEEDED_BY_CRITICAL'] : []
+  const compare = (a, b) => {
+    if (a.criticalScore !== b.criticalScore) return a.criticalScore > b.criticalScore ? 1 : -1;
+    if (a.criticalCount !== b.criticalCount) return a.criticalCount > b.criticalCount ? 1 : -1;
+    if (a.score !== b.score) return a.score > b.score ? 1 : -1;
+    return 0;
   };
+  let frontier = [{ bytes: 0, criticalScore: 0, criticalCount: 0, score: 0, path: null }];
+  for (const r of [...candidates].sort((a, b) => a.index - b.index)) {
+    if (r.bytes > budget) continue;
+    const critical = isCritical(r);
+    const byBytes = new Map(frontier.map(s => [s.bytes, s]));
+    // Read only the previous frontier: a record cannot be selected twice.
+    for (const s of frontier) {
+      if (r.bytes > budget - s.bytes) continue;
+      const next = {
+        bytes: s.bytes + r.bytes,
+        criticalScore: s.criticalScore + (critical ? r.score : 0),
+        criticalCount: s.criticalCount + (critical ? 1 : 0),
+        score: s.score + r.score,
+        path: { index: r.index, previous: s.path },
+      };
+      const old = byBytes.get(next.bytes);
+      if (!old || compare(next, old) > 0) byBytes.set(next.bytes, next);
+    }
+    // A cheaper state with an equal or better objective dominates this state.
+    const ordered = [...byBytes.values()].sort((a, b) => a.bytes - b.bytes);
+    frontier = [];
+    for (const s of ordered) {
+      if (!frontier.length || compare(s, frontier[frontier.length - 1]) > 0) frontier.push(s);
+    }
+  }
+  const best = frontier[frontier.length - 1];
+  const indices = [];
+  for (let p = best.path; p; p = p.previous) indices.push(p.index);
+  indices.sort((a, b) => a - b);
+  return { indices, flags: criticalOverflow ? ['BUDGET_EXCEEDED_BY_CRITICAL'] : [] };
 }
