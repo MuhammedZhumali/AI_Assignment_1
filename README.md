@@ -1,8 +1,20 @@
 # Satellite telemetry selection · A2 and B2
 
-How much project context does a coding assistant need to implement an existing interface? With the same short task, A2 chose size/value and B2 used the project's bytes/score. The unchanged selectors passed 0/6 and 6/6 respectively on the original evaluation set after updating AC8. Untransmitted nominal records carry NOMINAL and untransmitted anomalies carry BUDGET. The first run and the repeat are documented separately.
+How much project context does a coding assistant need to implement an existing interface? With the same short task, A2 chose size/value and B2 used the project's bytes/score. On the repeated evaluation with the final shared reporter, A2 passed 0/6 and B2 passed 6/6. The run history is linked below.
 
 [Experiment and limitations](experiments/results.md) · [Prompt](experiments/prompt.txt) · [Requirements](docs/requirements.md) · [Reproduction](docs/run.md) · [Защита](docs/defence.md)
+
+## Interactive simulation with JDK 21
+
+On Windows double-click **simulate.cmd**. Alternatively, run the Java source from the repository root:
+
+~~~powershell
+java java/TelemetryDemo.java
+~~~
+
+Move the byte slider and enable the critical anomaly. Start at 14 bytes for the 6-versus-7 example, then choose 6 bytes with the critical reading enabled to show overflow. For a console demo use the same command followed by 14 or 6 --critical.
+
+The Java port simulates selection from classified measurements. The two original AI submissions are JavaScript. To check Java indices and overflow against the integrated selector and development cases, run **node tools/check-java.mjs**. Supply ../eval-tests/final.json as an extra argument for the six private cases.
 
 ## Demo with Node.js 22+
 

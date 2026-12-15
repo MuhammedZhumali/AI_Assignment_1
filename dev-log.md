@@ -11,3 +11,4 @@ Codex sessions on 15 December 2026. The two approaches used here were code gener
 
 See [timing A2](experiments/A2/timing.md), [timing B2](experiments/B2/timing.md) and [results](experiments/results.md).
 | Revise AC8 | AC8 | Shared report and D03 | Unmeasured | Dropped nominal records use NOMINAL, anomalies use BUDGET. Original final.json rerun A2 0/6, B2 6/6. Integrated code passes 8/8 unit and regression checks. |
+| Post-experiment Java simulation | AC5–AC7 | Integrated selection logic and classified records | Outside experiment | Checked 12 index sets and overflow flags; exercised slider and critical checkbox in a headless Swing test |

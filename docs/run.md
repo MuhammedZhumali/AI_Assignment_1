@@ -10,3 +10,14 @@ node --test tests/prototype.test.mjs tests/priority.test.mjs
 ~~~
 
 Exit code 1 indicates at least one failed case. A2's size error is expected during comparison. The final two commands check the corrected B2 integration. For details see [results](../experiments/results.md).
+
+## Java simulation (JDK 21)
+
+~~~powershell
+.\simulate.cmd
+.\simulate.cmd 14
+.\simulate.cmd 6 --critical
+node tools/check-java.mjs ../eval-tests/final.json
+~~~
+
+On other platforms use java java/TelemetryDemo.java for the interactive view. The checker sends classified inputs to Java and compares selected indices and overflow with the integrated JavaScript selector and expected answers.
