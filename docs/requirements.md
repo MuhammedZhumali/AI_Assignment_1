@@ -9,6 +9,6 @@
 | AC5 | Record size is 5 header bytes plus size_bytes. Never exceed budget B. With B=0 or empty input select nothing without error. |
 | AC6 | Select critical anomalies first. If their combined size exceeds B, consider them in descending score order, take those that fit and set BUDGET_EXCEEDED_BY_CRITICAL. |
 | AC7 | Maximise total ordinary score in the remaining bytes. Break ties by earlier timestamp and then parameter. In examples/test_set_1.json, B=14 and the optimum is 7. Score 6 costs 14 bytes alone; scores 4 and 3 cost 8+6 bytes. |
-| AC8 | Report selected, dropped (valid but unselected), rejected, bytes used and budget. Every non-selected input has one reason from UNKNOWN_SATELLITE, UNKNOWN_PARAMETER, INVALID_TYPE, OUT_OF_RANGE, BUDGET. Counts partition the input. |
+| AC8 | Report selected, dropped (valid but unselected), rejected, bytes used and budget. Every unselected NOMINAL record has reason NOMINAL, including at zero budget. Unselected anomalies have reason BUDGET. Rejected records retain UNKNOWN_SATELLITE, UNKNOWN_PARAMETER, INVALID_TYPE or OUT_OF_RANGE. Counts partition the input. |
 
 The short generation prompt left candidate fields and tie rules implicit. The integrated selector orders equal candidates by timestamp, ordinal parameter name and original index. It skips oversized critical records, sets the overflow flag and uses the remaining capacity for other records.

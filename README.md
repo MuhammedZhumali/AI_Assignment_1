@@ -1,6 +1,6 @@
 # Satellite telemetry selection · A2 and B2
 
-How much project context does a coding assistant need to implement an existing interface? With the same short task, A2 chose size/value and B2 used the project's bytes/score. The unchanged selectors passed 0/6 and 6/6 respectively on the AC8-aligned evaluation set. With the original reason labels the results were 0/6 and 4/6.
+How much project context does a coding assistant need to implement an existing interface? With the same short task, A2 chose size/value and B2 used the project's bytes/score. The unchanged selectors passed 0/6 and 6/6 respectively on the original evaluation set after updating AC8. Untransmitted nominal records carry NOMINAL and untransmitted anomalies carry BUDGET. The first run and the repeat are documented separately.
 
 [Experiment and limitations](experiments/results.md) · [Prompt](experiments/prompt.txt) · [Requirements](docs/requirements.md) · [Reproduction](docs/run.md) · [Защита](docs/defence.md)
 
