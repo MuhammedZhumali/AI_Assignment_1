@@ -93,8 +93,8 @@
       "totalScore": 0,
       "bytesUsed": 0,
       "reasons": [
-        "BUDGET",
-        "BUDGET"
+        "NOMINAL",
+        "NOMINAL"
       ],
       "flags": []
     }

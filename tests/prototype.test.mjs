@@ -19,7 +19,20 @@ test('rejection does not interrupt selection or accounting',()=>{
   const records=[record(40),{...record(20),satellite_id:'X'},{...record(20),parameter:'X'},record(30)];
   const report=processContact({records,budget:8,schema,satellites:['SAT-1']},latest);
   assert.deepEqual([report.bytesUsed,report.selectedCount,report.droppedCount,report.rejectedCount],[8,1,1,2]);
-  assert.deepEqual(report.nonSelected.map(r=>r.reason),['UNKNOWN_SATELLITE','UNKNOWN_PARAMETER','BUDGET']);
+  assert.deepEqual(report.nonSelected.map(r=>r.reason),['UNKNOWN_SATELLITE','UNKNOWN_PARAMETER','NOMINAL']);
+});
+
+test('AC8 distinguishes nominal records, dropped anomalies and invalid measurements at zero budget', () => {
+  const records = [record(24), record(32), record(34), record(-1)];
+  const report = processContact({records, budget: 0, schema, satellites: ['SAT-1']}, latest);
+  assert.deepEqual(report.nonSelected, [
+    {index: 0, reason: 'NOMINAL'},
+    {index: 1, reason: 'NOMINAL'},
+    {index: 2, reason: 'BUDGET'},
+    {index: 3, reason: 'OUT_OF_RANGE'}
+  ]);
+  assert.equal(report.droppedCount, 3);
+  assert.equal(report.rejectedCount, 1);
 });
 
 test('mixed float/int schemas accept finite numbers and reject fractional int records', () => {
