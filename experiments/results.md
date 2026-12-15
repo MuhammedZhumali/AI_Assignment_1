@@ -1,54 +1,19 @@
-# Сравнение первых ответов
+# Short-prompt experiment, 15 December 2026
 
-База — 7b05673. Первые ответы и модули сохранены в exp-a (52f2dfa) и exp-b (add4bfe). Кодовые блоки сверены с select.mjs. Оба запуска выполнены в Codex; точные модель и настройки не зафиксированы в переданных файлах.
-
-| Метрика | A | Б |
+| Test or measurement | A2 | B2 |
 |---|---:|---:|
-| Итоговые случаи, полный конвейер | 0/6 | 0/6 |
-| TPR полного конвейера | 0% | 0% |
-| Диагностическая проверка функции отбора | 6/6 | 6/6 |
-| Открытые тесты, полный конвейер | 6/6 | 6/6 |
-| Наблюдаемые различные причины отказа первого прогона | 1 общая | 1 общая |
-| Дефекты функции отбора, выявленные шестью случаями | 0 | 0 |
-| Длительность по наблюдению пользователя | 49 с | 47 с |
-| Внутренний интервал реализации по timing.md | 29 с | 32 с |
+| [Development suite](development.md) | 0/6 | 6/6 |
+| [Original held-out expectations](original.md) | 0/6 | 4/6 |
+| [AC8-aligned held-out suite](first-run.md) | 0/6 | 6/6 |
+| [Indices, bytes, scores and flags](selector-run.md) | 0/6 | 6/6 |
+| TPR, AC8-aligned | 0% | 100% |
+| Distinct selector causes observed on aligned suite | 1 | 0 |
+| Reported session interval including self-checks | 91.718 s | 103.806 s |
 
-Во всех итоговых случаях базовая проверка схемы завершается с INVALID_SCHEMA до вызова selectRecords: fixture задаёт float/int, валидатор принимает number. Для чтения контейнера tests и его собственного реестра и схемы обновлён оценщик. Первые реализации и итоговые ожидания сохранены без правок. Таблица по случаям и диаграмма: [первый прогон](first-run.md).
+The original functions are preserved in exp-a2 (3942380) and exp-b2 (b9b1aca). Both were tested using the same typed validator. The original labels in E02 and E03 assign NOMINAL to three valid untransmitted records. The separate AC8 copy assigns BUDGET. Both versions of the private suite predate this comparison.
 
-Диагностический прогон приводит float/int к числовой схеме, предварительно помечая дробные значения int недопустимыми. Он проверяет индексы, байты, баллы и флаги. Причины исключения записей в этой проверке не оцениваются. В E02 и E03 ожидаемая причина NOMINAL отсутствует в перечне причин AC8. [Результаты функций отбора](selector-run.md).
+A2 stops at the first missing size property. It expects size/value, uses positions in the filtered array and returns a flags object. The project expects bytes/score, original indices and a flags array. Mapping the inputs and remapping indices produced the expected record choices in 6/6. That diagnostic checks indices alone. B2 uses the project fields directly. Its input code and development cases make the interface visible, but the contribution of each file cannot be isolated.
 
-По наблюдению пользователя Б закончила на 2 с раньше. В timing.md первая отметка снималась после чтения задания; внутренний интервал у A короче на 3 с. Интервалы имеют разные границы. Время проверки по вариантам отдельно не замерялось; исправления не проводились, TDT не установлен. Один запуск на условие и одинаковые решения по всем проверкам не позволяют установить преимущество контекста или выбрать победителя по корректности.
+Two additional probes outside the six cases found B2 preferred the earlier array position on a score tie and maximised aggregate critical score instead of taking the highest scoring critical anomaly first. Main retains B2's frontier-based dynamic programming for ordinary candidates and fixes both issues. The integrated selector passes 6/6 development and 6/6 AC8-aligned checks, 4/6 with original labels and both additional probes.
 
-Повторный запуск из project:
-
-~~~powershell
-node tools/compare.mjs ../eval-tests/final.json ../ИИ_A/select.mjs ../ИИ_Б/select.mjs
-node tools/compare.mjs --selector-only ../eval-tests/final.json ../ИИ_A/select.mjs ../ИИ_Б/select.mjs
-~~~
-
-SHA-256 итогового набора: 06A7183D19E1EE456B50FB648F191F06E42CF4B12ECD617716830433D4A9B240
-
-## Подготовленный контекст
-
-Список сверен с Git до начала сессий. После отправки отдельно подтвердить фактические вложения и модель каждой сессии.
-
-| Сессия | Файл | Git blob отправляемого файла |
-|---|---|---|
-| ИИ_A | prompt.txt | 7c9fe1f8dcf306c0efad87e69d673c908116550a |
-| ИИ_Б | examples/satellites.json | 5aeafaecc9a0477ab2f89b2385f4c8cab2d75383 |
-| ИИ_Б | examples/schema.json | a795ea240e9cb728ff18daecd95a392e089b44ba |
-| ИИ_Б | prompt.txt | 7c9fe1f8dcf306c0efad87e69d673c908116550a |
-| ИИ_Б | src/budget.mjs | 046d178f576443bcbb391e9dcf44a4342af8a970 |
-| ИИ_Б | src/cli.mjs | f4ad7a508ffeddc9fab67c0b6797d2163044d768 |
-| ИИ_Б | src/input.mjs | eb12dad900efc6c51c2fd4dfe19f9378f70ab30f |
-| ИИ_Б | src/latest.mjs | aeecc2c0712873d7e5474eb49898f646fc021374 |
-| ИИ_Б | src/pipeline.mjs | b1b48bc970442386bc8e866ce2f7bdaa35bd1ec4 |
-| ИИ_Б | tests/dev/cases.json | e75fa44476da79359990c0da0d0be61a163a9ead |
-
-## Финальная интеграция
-
-В main интегрирована версия Б. Обе функции получили одинаковый результат. Б проверяет вместимость через вычитание остатка и не суммирует потенциально большие размеры критических записей. Это инженерное основание выбора, без измеренного преимущества контекста.
-
-Общая валидация поддерживает number, float и int; последний дополнительно требует целого значения. После этого обе версии проходят 4/6 исходных оценочных сценариев. В копии final-ac8.json исправлены только три ожидаемые причины исключения в E02 и E03 согласно AC8 (NOMINAL → BUDGET). Итог на согласованном наборе — 6/6 у каждой. [Исходные ожидания после интеграции](post-integration-original.md), [согласованные ожидания](post-integration-ac8.md).
-
-Для первой оценки используйте код стенда из 1f7a32f. На текущей main те же команды проверяют финальный конвейер.
+A2's recorded session was 12.088 seconds shorter. Both intervals include different self-checks. Implementation, external verification and correction were not timed individually, so TDT is unavailable. Each condition was observed once. The short prompt omits the candidate schema and detailed priority rules. These results demonstrate an interface mismatch under this task. They do not isolate algorithm quality, prove a general context effect or establish model superiority.

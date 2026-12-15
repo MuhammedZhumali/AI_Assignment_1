@@ -1,13 +1,10 @@
-# Демонстрация на защите
+# Демонстрация А2 и Б2
 
-Выполнить из корня репозитория:
+Откройте [результаты](../experiments/results.md) и [команды](run.md). Сначала покажите одинаковую сигнатуру и разные поля объекта. Затем сравните результаты без исправлений, объясните различие между исходными метками и AC8 и запустите финальную программу.
 
 ~~~powershell
 node src/cli.mjs examples/test_set_1.json latest
 node src/cli.mjs examples/test_set_1.json priority
-node --test tests/prototype.test.mjs
-node tools/compare.mjs tests/dev/cases.json src/select.mjs
-node tools/compare.mjs ../eval-tests/final-ac8.json src/select.mjs
 ~~~
 
-Бюджет 14 байт. latest отдаёт одну запись со score 6, priority выбирает две с суммой 7. Финальная команда использует отдельный оценочный набор. Для истории эксперимента открыть experiments/results.md.
+При 14 байтах latest даёт 6 баллов, priority — 7. Покажите input.mjs, select.mjs и budget.mjs. Два дополнительных теста AC6/AC7 находятся в tests/priority.test.mjs.

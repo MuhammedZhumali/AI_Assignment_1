@@ -11,4 +11,4 @@
 | AC7 | Maximise total ordinary score in the remaining bytes. Break ties by earlier timestamp and then parameter. In examples/test_set_1.json, B=14 and the optimum is 7. Score 6 costs 14 bytes alone; scores 4 and 3 cost 8+6 bytes. |
 | AC8 | Report selected, dropped (valid but unselected), rejected, bytes used and budget. Every non-selected input has one reason from UNKNOWN_SATELLITE, UNKNOWN_PARAMETER, INVALID_TYPE, OUT_OF_RANGE, BUDGET. Counts partition the input. |
 
-Protocol details for ambiguous cases (coordinator decisions): see experiments/prompt.txt for equal scores, identical keys, zero-score records and oversized critical records. The baseline uses latest-first selection. Only the experimental module solves AC6–AC7. The earlier OFF-based prototype preceded receipt of these author-supplied criteria; the revised protocol starts at the corresponding Git revision.
+The short generation prompt left candidate fields and tie rules implicit. The integrated selector orders equal candidates by timestamp, ordinal parameter name and original index. It skips oversized critical records, sets the overflow flag and uses the remaining capacity for other records.

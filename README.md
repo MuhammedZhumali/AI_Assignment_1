@@ -1,20 +1,15 @@
-# Отбор диагностической телеметрии при ограниченном объёме передачи
+# Satellite telemetry selection · A2 and B2
 
-Цель проекта — сравнить две реализации приоритетного отбора телеметрии по оценке аномалий и байтовому бюджету. Экспериментальная переменная — объём контекста, предоставленного одной и той же модели.
+How much project context does a coding assistant need to implement an existing interface? With the same short task, A2 chose size/value and B2 used the project's bytes/score. The unchanged selectors passed 0/6 and 6/6 respectively on the AC8-aligned evaluation set. With the original reason labels the results were 0/6 and 4/6.
 
-## До эксперимента
+[Experiment and limitations](experiments/results.md) · [Prompt](experiments/prompt.txt) · [Requirements](docs/requirements.md) · [Reproduction](docs/run.md) · [Защита](docs/defence.md)
 
-1. Автор проверяет docs/requirements.md и заранее определяет ожидаемые результаты. В docs/test-cases.md записываются только открытые сценарии. Оценочные тесты автор готовит отдельно.
-2. Реализовать и проверить исходный прототип. Экспериментальную функцию оставить для второй недели. С первого дня вести dev-log.md.
-3. Закоммитить рабочий прототип. Записать хеш в experiments/results.md и создать ветки exp-a и exp-b от этого хеша.
+## Demo with Node.js 22+
 
-## Две независимые сессии
+~~~powershell
+node src/cli.mjs examples/test_set_1.json latest
+node src/cli.mjs examples/test_set_1.json priority
+node --test tests/prototype.test.mjs tests/priority.test.mjs
+~~~
 
-Каталоги ИИ_A и ИИ_Б рядом с этим репозиторием служат для подготовки материалов. Права доступа операционной системы они не меняют. Этот репозиторий, включая журнал и архив эксперимента, остаётся у координатора.
-
-Проверить experiments/prompt.txt и создать две одинаковые копии в каталогах A и Б. Для Б дополнительно скопировать только выбранные исходники, интерфейсы и открытые тесты. Записать точный перечень вложений. Использовать одну модель и одинаковые настройки в новых сессиях без общей истории и памяти. При ручной передаче вложений использовать чат без доступа к локальным файлам и репозиторию. Для локального агента открыть только каталог соответствующей сессии и явно указать ограничение в промпте.
-
-В experiments/A и experiments/B сохранить фактический prompt.md, список вложений и первый response.md. Зафиксировать исходные реализации в соответствующих ветках до исправлений. Проверять обе одним внешним набором оценочных тестов. После первого прогона самостоятельно исправить дефекты, записать время, выбрать реализацию и интегрировать её в прототип.
-
-
-[Пошаговый запуск, сравнение и push](docs/run.md) · [English report draft](docs/report.md) · [Защита](docs/defence.md)
+The baseline transmits one 14-byte record worth 6 points. The integrated B2 revision transmits two records worth 7 points in the same space. The final selector enforces AC6 critical order and AC7 ties. Original modules and session logs are in [A2](experiments/A2) and [B2](experiments/B2). Branches exp-a2 and exp-b2 preserve the two selectors as submitted in a common test harness.
