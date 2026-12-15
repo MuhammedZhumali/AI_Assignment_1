@@ -1,20 +1,20 @@
 ## Selector only (typed evaluation adapter)
 
-| Case | A | B |
+| Case | A2 | B2 |
 | --- | --- | --- |
-| E01 | PASS | PASS |
-| E02 | PASS | PASS |
-| E03 | PASS | PASS |
-| E04 | PASS | PASS |
-| E05 | PASS | PASS |
-| E06 | PASS | PASS |
-| Passed | 6 | 6 |
-| Failed | 0 | 0 |
-| TPR (%) | 100.0 | 100.0 |
+| E01 | FAIL | PASS |
+| E02 | FAIL | PASS |
+| E03 | FAIL | PASS |
+| E04 | FAIL | PASS |
+| E05 | FAIL | PASS |
+| E06 | FAIL | PASS |
+| Passed | 0 | 6 |
+| Failed | 6 | 0 |
+| TPR (%) | 0.0 | 100.0 |
 
 ### Test pass rate
 
 ```text
-A |####################| 100.0%
-B |####################| 100.0%
+A2 |                    | 0.0%
+B2 |####################| 100.0%
 ```

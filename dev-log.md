@@ -1,9 +1,12 @@
-# Development Log
+# Development log
 
-Два подхода к использованию ИИ для дальнейшего сравнения: [заполнить].
+Codex sessions on 15 December 2026. The two approaches used here were code generation and review through tests. Exact model settings were not recorded in the session files.
 
-| Дата и задача | Критерии | Инструмент и модель | Подход | Переданный контекст | Реализация, мин | Проверка, мин | Исправления, мин | Дефекты | Решение и способ проверки |
-|---|---|---|---|---|---:|---:|---:|---|---|
-| Подготовка чернового прототипа и стенда | Авторские критерии ожидаются | Codex, GPT-6 | Генерация кода | Задание и черновые сценарии | не измерялось | не измерялось | не измерялось | — | Проверки CLI, компонентов и механизма сравнения выполняются отдельно от эксперимента |
-| Пересмотр задачи после получения AC1–AC8 | AC1–AC8 | Codex | Разработка прототипа и проверка | Авторские критерии | не измерялось | не измерялось | не измерялось | Нулевой знаменатель исключён при валидации схемы | Проверены обе границы nominal, CLI и ожидаемые результаты 12 репетиционных и открытых сценариев |
-| Интеграция Б и проверка AC8 | AC2, AC7, AC8 | Codex | Анализ результатов и исправление общей валидации | Итоги первых ответов и критерии | — | отдельно не измерено | общий этап, отдельно не измерено | Несовместимость типов, расхождение причин в тестах | Исходные ожидания 4/6; согласованные 6/6; обе функции проверены |
+| Task | Criteria | Context | Recorded time | Findings and verification |
+|---|---|---|---|---|
+| Prototype | AC1–AC5, AC8 | Requirements, registry, schema | Unmeasured | Classifier, byte checks, latest-first baseline and report |
+| Generate A2 | AC5–AC8 | Short task | 91.718 s including internal checks | Interface mismatch; 0/6 on aligned suite |
+| Generate B2 | AC5–AC8 | Short task, source, registry, schema, development cases | 103.806 s including internal checks | 6/6 on aligned suite; additional AC6 and AC7 probes failed |
+| Review and integrate B2 | AC6–AC8 | Both outputs and evaluation logs | External check and correction intervals unavailable | Fixed priority and ties; 7/7 component and regression tests, 6/6 aligned cases |
+
+See [timing A2](experiments/A2/timing.md), [timing B2](experiments/B2/timing.md) and [results](experiments/results.md).
