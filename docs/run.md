@@ -5,8 +5,7 @@ Use Node.js 22+ in the repository root. The development set is tracked. The eval
 ~~~powershell
 node tools/compare.mjs tests/dev/cases.json experiments/A2/select.mjs experiments/B2/select.mjs
 node tools/compare.mjs ../eval-tests/final.json experiments/A2/select.mjs experiments/B2/select.mjs
-node tools/compare.mjs ../eval-tests/final-ac8.json experiments/A2/select.mjs experiments/B2/select.mjs
-node tools/compare.mjs ../eval-tests/final-ac8.json src/select.mjs
+node tools/compare.mjs ../eval-tests/final.json src/select.mjs
 node --test tests/prototype.test.mjs tests/priority.test.mjs
 ~~~
 
