@@ -1,20 +1,20 @@
-## Frozen pipeline
+## Full pipeline
 
-| Case | A | B |
+| Case | A2 | B2 |
 | --- | --- | --- |
-| E01 | FAIL | FAIL |
-| E02 | FAIL | FAIL |
-| E03 | FAIL | FAIL |
-| E04 | FAIL | FAIL |
-| E05 | FAIL | FAIL |
-| E06 | FAIL | FAIL |
-| Passed | 0 | 0 |
-| Failed | 6 | 6 |
-| TPR (%) | 0.0 | 0.0 |
+| E01 | FAIL | PASS |
+| E02 | FAIL | PASS |
+| E03 | FAIL | PASS |
+| E04 | FAIL | PASS |
+| E05 | FAIL | PASS |
+| E06 | FAIL | PASS |
+| Passed | 0 | 6 |
+| Failed | 6 | 0 |
+| TPR (%) | 0.0 | 100.0 |
 
 ### Test pass rate
 
 ```text
-A |                    | 0.0%
-B |                    | 0.0%
+A2 |                    | 0.0%
+B2 |####################| 100.0%
 ```

@@ -25,7 +25,7 @@ function evaluate(path) {
 }
 const paths = pathB ? [pathA, pathB] : [pathA];
 const scores = paths.map(evaluate);
-const labels = pathB ? ['A', 'B'] : ['Solution'];
+const labels = pathB ? ['A2', 'B2'] : ['Solution'];
 const row = cells => '| ' + cells.join(' | ') + ' |';
 const passed = scores.map(s => s.filter(Boolean).length);
 const rates = passed.map(n => (100 * n / cases.length).toFixed(1));
